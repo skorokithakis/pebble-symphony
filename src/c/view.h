@@ -16,8 +16,8 @@
 
 #define BACKGROUND_COLOR GColorBlack
 #define TEXT_COLOR GColorWhite
-#define SELECTION_COLOR GColorCyan
-#define SELECTION_TEXT_COLOR GColorBlack
+#define SELECTION_COLOR GColorDarkCandyAppleRed
+#define SELECTION_TEXT_COLOR GColorWhite
 
 typedef enum {
   ViewLoading,
