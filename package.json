@@ -1,0 +1,43 @@
+{
+  "name": "pebble-symphony",
+  "author": "Stavros Korokithakis",
+  "version": "1.0.0",
+  "license": "AGPL-3.0-or-later",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@rebble/clay": "^1.1.0"
+  },
+  "pebble": {
+    "displayName": "Symphony",
+    "uuid": "6d93a2b1-48eb-481b-ad9d-45df5a8a14b8",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": ["gabbro", "emery"],
+    "watchapp": {
+      "watchface": false
+    },
+    "capabilities": ["configurable"],
+    "usesPermissions": [
+      {
+        "name": "Internet",
+        "reason": "To reach your Symphony server",
+        "required": true
+      },
+      {
+        "name": "LocalNetwork",
+        "reason": "To reach a Symphony server on your own network",
+        "required": false
+      }
+    ],
+    "messageKeys": ["Type", "TransferId", "Length", "Offset", "Data"],
+    "resources": {
+      "media": [
+        {"type": "png", "name": "MENU_ICON", "file": "menu_icon.png", "menuIcon": true}
+      ]
+    }
+  }
+}

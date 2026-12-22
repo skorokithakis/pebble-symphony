@@ -1,0 +1,11 @@
+Read and answer your Symphony tickets from your watch.
+
+You need your own Symphony server, reachable from your phone over HTTPS, with an API token set. Ticket requests and replies go from your phone to that server, and the app has no hosted service of its own.
+
+Voice replies use Pebble's built-in dictation, which can send your audio to an external speech service.
+
+See what's waiting for you, read the agent's replies, answer by voice or with canned replies, work through its questions, and mark tickets done, park them, start QA or stop the agent.
+
+Set the server URL and token in the app's settings in the Pebble phone app. The token stays on your phone.
+
+For Pebble Time 2 and Pebble Round 2. Non-Latin text needs a language pack on the watch. Questions with more than 29 options can only be answered by voice.

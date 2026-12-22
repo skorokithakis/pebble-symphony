@@ -1,0 +1,5 @@
+build/
+node_modules/
+.lock-waf*
+.tickets/
+__pycache__/

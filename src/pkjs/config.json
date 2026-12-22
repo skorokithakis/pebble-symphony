@@ -1,0 +1,43 @@
+[
+  {"type": "heading", "defaultValue": "Symphony"},
+  {
+    "type": "section",
+    "items": [
+      {"type": "heading", "defaultValue": "Server"},
+      {
+        "type": "input",
+        "messageKey": "SymphonyUrl",
+        "label": "Symphony URL",
+        "attributes": {
+          "type": "url",
+          "placeholder": "https://symphony.example.com",
+          "autocapitalize": "off",
+          "autocorrect": "off"
+        }
+      },
+      {
+        "type": "input",
+        "messageKey": "ApiToken",
+        "label": "API token",
+        "description": "Leave blank to keep the saved token. A new URL needs the token again.",
+        "attributes": {"type": "password", "autocapitalize": "off", "autocorrect": "off"}
+      },
+      {"type": "button", "id": "testConnection", "defaultValue": "Test connection"},
+      {"type": "text", "id": "testResult", "defaultValue": ""}
+    ]
+  },
+  {
+    "type": "section",
+    "items": [
+      {"type": "heading", "defaultValue": "Replies"},
+      {
+        "type": "textarea",
+        "messageKey": "CannedReplies",
+        "label": "Canned replies",
+        "description": "One reply per line.",
+        "defaultValue": "approved\nYes, continue"
+      }
+    ]
+  },
+  {"type": "submit", "defaultValue": "Save"}
+]
