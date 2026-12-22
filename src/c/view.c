@@ -1,4 +1,5 @@
 #include "view.h"
+#include "icons.h"
 
 #define REFRESH_INTERVAL_MILLISECONDS 30000
 
@@ -82,9 +83,24 @@ void view_draw_message(GContext *context, GRect bounds, const View *view,
       title, title_font, area, GTextOverflowModeWordWrap, GTextAlignmentCenter);
   GSize message_size = graphics_text_layout_get_content_size(
       message, text_font, area, GTextOverflowModeWordWrap, GTextAlignmentCenter);
-  area.origin.y = (bounds.size.h - title_size.h - message_size.h) / 2 - ROW_PADDING / 2;
+  int16_t text_height = title_size.h + message_size.h + 2 * ROW_PADDING;
+  int16_t graphic_height = LARGE_ICON_SIZE + ROW_PADDING;
+  // A long message has the screen to itself.
+  if (view->state == ViewContent || graphic_height + text_height > bounds.size.h) {
+    graphic_height = 0;
+  }
+  area.origin.y = (bounds.size.h - graphic_height - text_height + ROW_PADDING) / 2;
+  if (graphic_height) {
+    GPoint graphic = GPoint((bounds.size.w - LARGE_ICON_SIZE) / 2, area.origin.y);
+    if (view->state == ViewLoading) {
+      icon_draw_loading(context, graphic, TEXT_COLOR);
+    } else {
+      icon_draw(context, IconError, graphic, LARGE_ICON_SIZE, TEXT_COLOR);
+    }
+    area.origin.y += graphic_height;
+  }
   area.size.h = title_size.h + ROW_PADDING;
-  graphics_context_set_text_color(context, GColorBlack);
+  graphics_context_set_text_color(context, TEXT_COLOR);
   graphics_draw_text(context, title, title_font, area, GTextOverflowModeWordWrap,
                      GTextAlignmentCenter, NULL);
   area.origin.y += area.size.h;

@@ -1,5 +1,6 @@
 #pragma once
 #include <pebble.h>
+#include "icons.h"
 #include "view.h"
 
 #define PAGE_MAXIMUM_CHOICES 32
@@ -32,8 +33,8 @@ void page_appear(Page *page);
 void page_disappear(Page *page);
 
 // The strings must stay valid until the next call.
-void page_show_text(Page *page, const char *heading, const char *body, const char *footer,
-                    PagePosition position);
+void page_show_text(Page *page, const char *heading, Icon icon, const char *body,
+                    const char *footer, PagePosition position);
 
 // Text followed by things to choose from. Up and down move between them, and select calls
 // the handler for the one marked, which page_selected_choice names. A tap chooses directly.

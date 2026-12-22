@@ -50,7 +50,8 @@ static void change_section(void *context, int direction) {
 }
 
 static void show_text(Reader *reader, PagePosition position) {
-  page_show_text(reader->page, reader->heading, reader->body, reader->footer, position);
+  page_show_text(reader->page, reader->heading, icon_for_comment(reader->heading), reader->body,
+                 reader->footer, position);
 }
 
 static void update(View *view) {

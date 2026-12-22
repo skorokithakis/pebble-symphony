@@ -1,7 +1,5 @@
 #include "page.h"
 
-#define BODY_FONT FONT_KEY_GOTHIC_24
-#define HEADING_FONT FONT_KEY_GOTHIC_18_BOLD
 #define SCROLL_REPEAT_MILLISECONDS 200
 #define MAXIMUM_TEXT_HEIGHT 30000
 // Finger movement in pixels below which a touch is a tap, and above which it is a swipe.
@@ -16,6 +14,7 @@ struct Page {
   const PageHandlers *handlers;
   void *context;
   const char *heading;
+  Icon heading_icon;
   const char *body;
   const char *footer;
   const View *view;
@@ -163,21 +162,37 @@ static int16_t lay_out_block(GContext *context, const char *text, const char *fo
       text, font, box, GTextOverflowModeWordWrap, alignment).h + ROW_PADDING;
   if (context) {
     if (highlighted) {
-      graphics_context_set_fill_color(context, GColorCobaltBlue);
+      graphics_context_set_fill_color(context, SELECTION_COLOR);
       graphics_fill_rect(context, GRect(0, top, width, box.size.h), 0, GCornerNone);
     }
-    graphics_context_set_text_color(context, highlighted ? GColorWhite : GColorBlack);
+    graphics_context_set_text_color(context, highlighted ? SELECTION_TEXT_COLOR : TEXT_COLOR);
     graphics_draw_text(context, text, font, box, GTextOverflowModeWordWrap, alignment, NULL);
   }
   return box.size.h;
 }
 
+// The heading is set off from what it is about by a rule.
+static int16_t lay_out_heading(Page *page, GContext *context, int16_t top, int16_t width) {
+  GRect box = GRect(side_inset(), top, width - 2 * side_inset(), MAXIMUM_TEXT_HEIGHT);
+  int16_t height = label_lay_out(context, page->heading, page->heading_icon, false, box,
+                                 PBL_IF_ROUND_ELSE(GTextAlignmentCenter, GTextAlignmentLeft),
+                                 TEXT_COLOR) + ROW_PADDING;
+  if (context) {
+    graphics_context_set_fill_color(context, TEXT_COLOR);
+    graphics_fill_rect(context, GRect(side_inset(), top + height, box.size.w, 1), 0, GCornerNone);
+  }
+  return height + ROW_PADDING / 2;
+}
+
 // Measures the page, and draws it when there is a context. Returns the height of it all.
 static int16_t lay_out(Page *page, GContext *context, int16_t width) {
-  const char *texts[] = {page->heading, page->body, page->footer};
-  const char *fonts[] = {HEADING_FONT, BODY_FONT, TEXT_FONT};
+  const char *texts[] = {page->body, page->footer};
+  const char *fonts[] = {BODY_FONT, TEXT_FONT};
   int16_t top = end_padding();
-  for (int index = 0; index < 3; index++) {
+  if (page->heading[0]) {
+    top += lay_out_heading(page, context, top, width);
+  }
+  for (int index = 0; index < 2; index++) {
     if (texts[index][0]) {
       top += lay_out_block(context, texts[index], fonts[index], top, width, false);
     }
@@ -222,9 +237,10 @@ static void show(Page *page, PagePosition position) {
   scroll_to(page, position == PageTop ? 0 : position == PageEnd ? height : page->offset, false);
 }
 
-void page_show_text(Page *page, const char *heading, const char *body, const char *footer,
-                    PagePosition position) {
+void page_show_text(Page *page, const char *heading, Icon icon, const char *body,
+                    const char *footer, PagePosition position) {
   page->heading = heading;
+  page->heading_icon = icon;
   page->body = body;
   page->footer = footer;
   page->choice_count = 0;
@@ -235,6 +251,7 @@ void page_show_choices(Page *page, const char *heading, const char *body,
                        const char *const *choices, uint16_t count, uint16_t selected,
                        PagePosition position) {
   page->heading = heading;
+  page->heading_icon = IconNone;
   page->body = body;
   page->footer = "";
   page->choices = choices;
@@ -358,6 +375,7 @@ Page *page_create(Window *window, const PageHandlers *handlers, void *context) {
     .body = "",
     .footer = "",
   };
+  window_set_background_color(window, BACKGROUND_COLOR);
   Layer *root = window_get_root_layer(window);
   GRect bounds = layer_get_bounds(root);
   page->scroll = scroll_layer_create(bounds);

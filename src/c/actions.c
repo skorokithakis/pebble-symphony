@@ -87,7 +87,7 @@ static void *s_dictated_context;
 
 static void show_confirmation(Sender *sender) {
   const char *body = sender->action->confirm_body ? sender->action->confirm_body : sender->text;
-  page_show_text(sender->page, sender->action->confirm_heading, body,
+  page_show_text(sender->page, sender->action->confirm_heading, IconNone, body,
                  sender->action->confirm_footer, PageTop);
 }
 
@@ -101,7 +101,7 @@ static void show_failure(Sender *sender, const char *error) {
   size_t size = strlen(error) + strlen(sender->text) + 3;
   sender->failure = malloc(size);
   snprintf(sender->failure, size, "%s%s%s", error, sender->text[0] ? "\n\n" : "", sender->text);
-  page_show_text(sender->page, sender->action->failed_heading, sender->failure,
+  page_show_text(sender->page, sender->action->failed_heading, IconError, sender->failure,
                  "Select to retry. Back discards.", PageTop);
   vibes_double_pulse();
 }
@@ -298,6 +298,8 @@ static const ListKind s_history_kind = {
   .error_title = "Can't load comments",
   .empty_title = "No comments",
   .empty_message = "",
+  .title_font = BODY_FONT,
+  .icon = icon_for_comment,
   .selected = open_comment,
 };
 
@@ -310,6 +312,7 @@ static const ListKind s_canned_kind = {
   .error_title = "Can't load replies",
   .empty_title = "No replies",
   .empty_message = "Add canned replies in Symphony's settings.",
+  .title_font = TITLE_FONT,
   .selected = send_canned,
 };
 
@@ -344,6 +347,7 @@ static const ListKind s_menu_kind = {
   .error_title = "Can't load actions",
   .empty_title = "No actions",
   .empty_message = "",
+  .title_font = TITLE_FONT,
   .selected = chosen,
 };
 

@@ -4,12 +4,20 @@
 
 // What the windows share: each shows content from the phone, or a message instead.
 
+// Names of things, comment text, the line that says whose or what state, and the rest.
 #define TITLE_FONT FONT_KEY_GOTHIC_24_BOLD
+#define BODY_FONT FONT_KEY_GOTHIC_24
+#define LABEL_FONT FONT_KEY_GOTHIC_18_BOLD
 #define TEXT_FONT FONT_KEY_GOTHIC_18
 #define TITLE_LINE_HEIGHT 24
 #define META_HEIGHT 22
 #define ROW_PADDING 8
 #define ERROR_SIZE 192
+
+#define BACKGROUND_COLOR GColorBlack
+#define TEXT_COLOR GColorWhite
+#define SELECTION_COLOR GColorCyan
+#define SELECTION_TEXT_COLOR GColorBlack
 
 typedef enum {
   ViewLoading,

@@ -1,5 +1,6 @@
 #pragma once
 #include <pebble.h>
+#include "icons.h"
 #include "protocol.h"
 
 // A window with a paged list of rows, each a title above a line of details.
@@ -14,6 +15,9 @@ typedef struct {
   const char *error_title;
   const char *empty_title;
   const char *empty_message;
+  const char *title_font;
+  // The graphic for a row's line of details. May be NULL.
+  Icon (*icon)(const char *meta);
   void (*selected)(List *list, const char *id);
 } ListKind;
 

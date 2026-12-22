@@ -1,11 +1,15 @@
 #include "list.h"
 #include "view.h"
 
-#define UNREAD_RADIUS 4
-#define UNREAD_SPACE 14
 #define ID_SIZE 48
 #define STAMP_SIZE 12
 #define REQUEST_SIZE (2 * ID_SIZE + 16)
+// Lines near the ends of a round screen keep this far from its edge, and are left out when
+// that leaves too little to read.
+#define EDGE_MARGIN 4
+#define MINIMUM_LINE_WIDTH 90
+// Letters such as "p" reach this far below their line.
+#define DESCENDER_HEIGHT 4
 
 typedef struct {
   const char *id;
@@ -75,8 +79,8 @@ static void remember_selection(List *list) {
 static void reload(List *list) {
   bool rows = showing_rows(list);
   // A message screen is a single full-height row, so that Select and tap work on it too.
-  menu_layer_set_highlight_colors(list->menu, rows ? GColorCobaltBlue : GColorWhite,
-                                  rows ? GColorWhite : GColorBlack);
+  menu_layer_set_highlight_colors(list->menu, rows ? SELECTION_COLOR : BACKGROUND_COLOR,
+                                  rows ? SELECTION_TEXT_COLOR : TEXT_COLOR);
   menu_layer_reload_data(list->menu);
 
   uint16_t selected = 0;
@@ -193,7 +197,7 @@ static GRect title_box(MenuLayer *menu, MenuIndex *index, int16_t width) {
 static int16_t title_height(List *list, MenuIndex *index, int16_t width) {
   GRect box = title_box(list->menu, index, width);
   return graphics_text_layout_get_content_size(
-      row_at(list, index->row).title, fonts_get_system_font(TITLE_FONT), box,
+      row_at(list, index->row).title, fonts_get_system_font(list->kind->title_font), box,
       GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft).h;
 }
 
@@ -212,6 +216,30 @@ static int16_t get_cell_height(MenuLayer *menu, MenuIndex *index, void *context)
   return title_height(list, index, bounds.size.w) + meta_height + ROW_PADDING;
 }
 
+// Narrows a line of a row to what the screen shows of it, so that no letter is cut by the
+// round edge. The selected row is in the middle, where it always fits.
+static bool fit_line(const Layer *cell, GRect *line) {
+  if (!PBL_IF_ROUND_ELSE(true, false) || menu_cell_layer_is_highlighted(cell)) {
+    return true;
+  }
+  // The screen is a circle as wide as the row.
+  int radius = layer_get_bounds(cell).size.w / 2;
+  int top = layer_convert_point_to_screen(cell, line->origin).y;
+  int above = abs(top - radius);
+  int below = abs(top + line->size.h + DESCENDER_HEIGHT - radius);
+  int distance = above > below ? above : below;
+  int half = 0;
+  while ((half + 1) * (half + 1) + distance * distance <= radius * radius) {
+    half++;
+  }
+  int left = radius - half + EDGE_MARGIN;
+  if (line->origin.x < left) {
+    line->size.w -= 2 * (left - line->origin.x);
+    line->origin.x = left;
+  }
+  return line->size.w >= MINIMUM_LINE_WIDTH;
+}
+
 static void draw_row(GContext *context, const Layer *cell, MenuIndex *index, void *data) {
   List *list = data;
   GRect bounds = layer_get_bounds(cell);
@@ -227,25 +255,20 @@ static void draw_row(GContext *context, const Layer *cell, MenuIndex *index, voi
   int16_t height = title_height(list, index, bounds.size.w);
   GRect box = title_box(list->menu, index, bounds.size.w);
   box.size.h = height;
-  graphics_draw_text(context, row.title, fonts_get_system_font(TITLE_FONT), box,
+  // Details without their title say nothing, so the whole row is left out.
+  if (!fit_line(cell, &box)) {
+    return;
+  }
+  graphics_draw_text(context, row.title, fonts_get_system_font(list->kind->title_font), box,
                      GTextOverflowModeTrailingEllipsis, alignment, NULL);
 
-  GFont font = fonts_get_system_font(TEXT_FONT);
   int16_t inset = side_inset(list->menu, index);
   GRect meta_box = GRect(inset, height, bounds.size.w - 2 * inset, META_HEIGHT);
-  if (row.unread) {
-    int16_t text_width = graphics_text_layout_get_content_size(
-        row.meta, font, meta_box, GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft).w;
-    int16_t left = PBL_IF_ROUND_ELSE((bounds.size.w - text_width - UNREAD_SPACE) / 2, inset);
-    graphics_context_set_fill_color(context,
-                                    menu_cell_layer_is_highlighted(cell) ? GColorWhite : GColorBlack);
-    graphics_fill_circle(context, GPoint(left + UNREAD_RADIUS, height + META_HEIGHT / 2 + 1),
-                         UNREAD_RADIUS);
-    meta_box = GRect(left + UNREAD_SPACE, height, text_width, META_HEIGHT);
-    alignment = GTextAlignmentLeft;
+  Icon icon = list->kind->icon ? list->kind->icon(row.meta) : IconNone;
+  if (fit_line(cell, &meta_box)) {
+    label_lay_out(context, row.meta, icon, row.unread, meta_box, alignment,
+                  menu_cell_layer_is_highlighted(cell) ? SELECTION_TEXT_COLOR : TEXT_COLOR);
   }
-  graphics_draw_text(context, row.meta, font, meta_box, GTextOverflowModeTrailingEllipsis,
-                     alignment, NULL);
 }
 
 static void select_click(MenuLayer *menu, MenuIndex *index, void *context) {
@@ -271,7 +294,9 @@ static void select_click(MenuLayer *menu, MenuIndex *index, void *context) {
 static void window_load(Window *window) {
   List *list = window_get_user_data(window);
   Layer *root = window_get_root_layer(window);
+  window_set_background_color(window, BACKGROUND_COLOR);
   list->menu = menu_layer_create(layer_get_bounds(root));
+  menu_layer_set_normal_colors(list->menu, BACKGROUND_COLOR, TEXT_COLOR);
   menu_layer_set_callbacks(list->menu, list, (MenuLayerCallbacks) {
     .get_num_rows = get_number_of_rows,
     .get_cell_height = get_cell_height,

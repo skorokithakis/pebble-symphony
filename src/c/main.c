@@ -22,6 +22,8 @@ static const ListKind s_tickets_kind = {
   .error_title = "Can't load tickets",
   .empty_title = "No tickets",
   .empty_message = "Nothing needs input, is in QA or is in progress.",
+  .title_font = TITLE_FONT,
+  .icon = icon_for_ticket,
   .selected = open_ticket,
 };
 
