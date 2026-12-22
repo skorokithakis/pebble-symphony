@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+cd "$(dirname "$0")/.."
+npm ci
+pebble build
+pebble install --cloudpebble
