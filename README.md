@@ -2,6 +2,10 @@
 
 Read and answer your Symphony tickets from a Pebble Time 2 or Pebble Round 2.
 
+[Symphony](https://symphony.stavros.io) is free software that runs your coding
+agent on tickets, in a sandbox, on your own machine. You answer the agent's
+replies as ticket comments.
+
 You need your own Symphony server. Your phone sends ticket requests and replies
 to that server, and the app has no hosted service of its own.
 
@@ -90,8 +94,9 @@ pebble install --phone <phone IP> build/pebble-symphony.pbw
 
 ## Test on a real watch before publishing
 
-So far the app has only run in the emulator, against the mock server, with
-simulated dictation. Check these on a Time 2 and a Round 2 first:
+The app works on a real watch with a real server. The emulator only simulates
+dictation, so check these on a Time 2 and a Round 2 before publishing a new
+version:
 
 - The settings page opens in the phone app, and "Test connection" works against
   your server.
@@ -106,14 +111,16 @@ simulated dictation. Check these on a Time 2 and a Round 2 first:
 
 ## Publish
 
-This uploads a draft. It stays hidden until you release it from the developer
-dashboard (or pass `--is-published`).
+This goes live immediately, and a new app is created as Listed. There is no
+review queue: pebble-tool 5.5.0 ignores `--is-published` and always publishes.
+You can change the visibility afterwards in the developer dashboard.
+
+`pebble publish` builds the package itself, under a name that depends on the
+folder.
 
 ```sh
-pebble build
 pebble login
 pebble publish \
-  --pbw build/pebble-symphony.pbw \
   --non-interactive \
   --name "Symphony for Pebble" \
   --version 1.0.0 \
@@ -126,6 +133,9 @@ pebble publish \
 ```
 
 `tools` is the store's "Tools & Utilities" category.
+
+After publishing, check that all ten screenshots are on the listing, because the
+tool can retry without them if the store rejects them.
 
 ## Mock server
 

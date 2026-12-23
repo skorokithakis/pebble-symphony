@@ -1,6 +1,8 @@
 Read and answer your Symphony tickets from your watch.
 
-You need your own Symphony server, reachable from your phone over HTTPS, with an API token set. Ticket requests and replies go from your phone to that server, and the app has no hosted service of its own.
+Symphony runs your coding agent on tickets, in a sandbox, on your own machine. You write a ticket, the agent works on it, and its reply arrives as a comment for you to answer. Symphony is free software: https://symphony.stavros.io
+
+This app needs your own Symphony server, reachable from your phone over HTTPS, with an API token set. Ticket requests and replies go from your phone to that server, and the app has no hosted service of its own.
 
 Voice replies use Pebble's built-in dictation, which can send your audio to an external speech service.
 
